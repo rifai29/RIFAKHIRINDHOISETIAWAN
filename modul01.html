@@ -17,27 +17,42 @@
           system-ui,
           -apple-system,
           sans-serif;
-        background: #eef1f5;
-        display: flex;
-        justify-content: center;
-        padding: 24px 12px;
+        background: #ffffff;
         min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        align-items: stretch;
+        padding: 0;
       }
 
       .app {
-        width: 430px;
+        width: 100%;
         max-width: 100%;
         background: #ffffff;
-        border-radius: 28px;
-        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        border-radius: 0;
+        box-shadow: none;
         overflow: hidden;
         display: flex;
         flex-direction: column;
+        min-height: 100vh;
+      }
+
+      @media (min-width: 768px) {
+        .app {
+          max-width: 800px;
+          margin: 0 auto;
+          min-height: auto;
+          padding: 24px 0;
+        }
       }
 
       /* ===== COUNT STEPPER ===== */
       .stepper-row {
         padding: 22px 20px 18px;
+        max-width: 800px;
+        width: 100%;
+        margin: 0 auto;
       }
       .stepper {
         display: flex;
@@ -46,6 +61,7 @@
         border: 1.5px solid #e3e6ec;
         border-radius: 16px;
         padding: 10px 14px;
+        background: #fafbfc;
       }
       .stepper .label {
         font-size: 12.5px;
@@ -88,6 +104,9 @@
       /* ===== CANVAS AREA ===== */
       .canvas-wrap {
         padding: 0 20px 16px;
+        max-width: 800px;
+        width: 100%;
+        margin: 0 auto;
       }
       .grid-frame {
         width: 100%;
@@ -96,17 +115,21 @@
         overflow: hidden;
         background: #f4f5f7;
         display: grid;
-        gap: 0px;
-        border: 1px solid #e3e6ec;
+        gap: 6px;
+        padding: 6px;
+        border: 1.5px solid #e3e6ec;
       }
       .slot {
         position: relative;
         background: #f4f5f7;
+        border-radius: 10px;
         display: flex;
         align-items: center;
         justify-content: center;
         overflow: hidden;
         cursor: pointer;
+        /* Memastikan setiap slot selalu kotak sempurna (1:1) di dalam grid */
+        aspect-ratio: 1 / 1;
       }
       .slot.drag-over {
         outline: 2px dashed #6366f1;
@@ -151,6 +174,9 @@
       /* ===== ACTION BUTTON ===== */
       .actions {
         padding: 4px 20px 24px;
+        max-width: 800px;
+        width: 100%;
+        margin: 0 auto;
       }
       .btn-download {
         width: 100%;
@@ -228,9 +254,9 @@
       }
 
       function renderGrid() {
-        const { cols, rows } = gridDims(count);
-        gridFrame.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
-        gridFrame.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+        const { cols } = gridDims(count);
+        // Mengatur kolom grid agar rata dan fleksibel
+        gridFrame.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
         gridFrame.innerHTML = "";
 
         for (let idx = 0; idx < count; idx++) {
@@ -256,7 +282,7 @@
           } else {
             const ph = document.createElement("div");
             ph.className = "placeholder";
-            ph.innerHTML = `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>`;
+            ph.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>`;
             slot.appendChild(ph);
           }
 
@@ -313,7 +339,6 @@
         countValue.textContent = count;
         minusBtn.disabled = count <= MIN_COUNT;
         plusBtn.disabled = count >= MAX_COUNT;
-        // buang foto yang berada di slot melebihi jumlah baru
         Object.keys(images).forEach((k) => {
           if (parseInt(k) >= count) delete images[k];
         });
@@ -339,8 +364,7 @@
 
       downloadBtn.addEventListener("click", async () => {
         const { cols, rows } = gridDims(count);
-        const size = 1200; // output resolution
-        const gap = 0;
+        const size = 1200;
 
         const canvas = document.getElementById("hiddenCanvas");
         canvas.width = size;
